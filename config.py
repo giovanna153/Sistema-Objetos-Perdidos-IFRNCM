@@ -2,6 +2,9 @@ import secrets
 import os
 from urllib.parse import quote_plus
 from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent
 SQLITE_DATABASE_PATH = BASE_DIR / 'instance' / 'app.sqlite3'
@@ -36,6 +39,13 @@ class Config:
     elif CURRENT_DATABASE == "mysql":
         SQLALCHEMY_DATABASE_URI = (
             f"mysql+mysqlconnector://"
+            f"{DB_USERNAME}:{quote_plus(DB_PASSWORD)}"
+            f"@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+        )
+
+    elif CURRENT_DATABASE == "postgresql":
+        SQLALCHEMY_DATABASE_URI = (
+            f"postgresql+psycopg2://"
             f"{DB_USERNAME}:{quote_plus(DB_PASSWORD)}"
             f"@{DB_HOST}:{DB_PORT}/{DB_NAME}"
         )
