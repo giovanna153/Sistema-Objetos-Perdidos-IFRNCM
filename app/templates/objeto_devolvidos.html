@@ -4,7 +4,6 @@
 
 <div class="container py-4">
 
-    <!-- Cabeçalho -->
     <div class="mb-4">
         <h2 class="fw-bold mb-1">Histórico de Devoluções</h2>
         <p class="text-muted mb-0">
@@ -14,7 +13,6 @@
 
     <div class="card border-0 shadow-sm rounded-3">
 
-        <!-- Cabeçalho do card -->
         <div class="card-header bg-white border-0 pt-4 px-4">
             <h5 class="fw-bold mb-1">
                 <i class="fas fa-history text-success me-2"></i>
@@ -38,6 +36,7 @@
                             <th class="py-3">Matrícula</th>
                             <th class="py-3">Turma</th>
                             <th class="py-3">Objeto</th>
+                            <th class="py-3">Imagem</th>
                             <th class="py-3">Data da devolução</th>
                             <th class="py-3">Observação</th>
                         </tr>
@@ -46,6 +45,7 @@
                     <tbody>
                         {% for devolucao in devolucoes %}
                         <tr>
+
                             <td class="fw-semibold">
                                 {{ devolucao.nome_aluno }}
                             </td>
@@ -66,6 +66,31 @@
                             </td>
 
                             <td>
+                                {% if devolucao.objeto and devolucao.objeto.foto %}
+
+                                    <button
+                                        type="button"
+                                        class="border-0 bg-transparent p-0"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalImagem{{ devolucao.id }}">
+
+                                        <img
+                                            src="{{ url_for('static', filename=devolucao.objeto.foto) }}"
+                                            alt="Foto de {{ devolucao.nome_objeto }}"
+                                            class="rounded border"
+                                            style="width: 65px; height: 65px; object-fit: cover; cursor: pointer;">
+                                    </button>
+
+                                {% else %}
+
+                                    <span class="text-muted small">
+                                        Indisponível
+                                    </span>
+
+                                {% endif %}
+                            </td>
+
+                            <td>
                                 <i class="far fa-calendar-alt text-muted me-1"></i>
                                 {{ devolucao.data_devolucao.strftime('%d/%m/%Y') }}
                                 <br>
@@ -75,10 +100,25 @@
                             </td>
 
                             <td>
-                                <span class="text-muted">
-                                    {{ devolucao.observacao or 'Sem observações' }}
-                                </span>
+                                {% if devolucao.observacao %}
+
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-success"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalObservacao{{ devolucao.id }}">
+                                        Ver observação
+                                    </button>
+
+                                {% else %}
+
+                                    <span class="text-muted small">
+                                        Sem observações
+                                    </span>
+
+                                {% endif %}
                             </td>
+
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -86,17 +126,121 @@
                 </table>
             </div>
 
+            {% for devolucao in devolucoes %}
+                {% if devolucao.objeto and devolucao.objeto.foto %}
+
+                <div
+                    class="modal fade"
+                    id="modalImagem{{ devolucao.id }}"
+                    tabindex="-1"
+                    aria-labelledby="tituloImagem{{ devolucao.id }}"
+                    aria-hidden="true">
+
+                    <div class="modal-dialog modal-dialog-centered modal-lg">
+
+                        <div class="modal-content border-0 shadow">
+
+                            <div class="modal-header">
+                                <h5
+                                    class="modal-title fw-bold"
+                                    id="tituloImagem{{ devolucao.id }}">
+                                    {{ devolucao.nome_objeto }}
+                                </h5>
+
+                                <button
+                                    type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Fechar">
+                                </button>
+                            </div>
+
+                            <div class="modal-body text-center p-3">
+
+                                <img
+                                    src="{{ url_for('static', filename=devolucao.objeto.foto) }}"
+                                    alt="Foto de {{ devolucao.nome_objeto }}"
+                                    class="img-fluid rounded"
+                                    style="max-height: 75vh; object-fit: contain;">
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                {% endif %}
+            {% endfor %}
+
+            {% for devolucao in devolucoes %}
+                {% if devolucao.observacao %}
+
+                <div
+                    class="modal fade"
+                    id="modalObservacao{{ devolucao.id }}"
+                    tabindex="-1"
+                    aria-labelledby="tituloObservacao{{ devolucao.id }}"
+                    aria-hidden="true">
+
+                    <div class="modal-dialog modal-dialog-centered">
+
+                        <div class="modal-content border-0 shadow">
+
+                            <div class="modal-header">
+                                <h5
+                                    class="modal-title fw-bold"
+                                    id="tituloObservacao{{ devolucao.id }}">
+                                    Observação da devolução
+                                </h5>
+
+                                <button
+                                    type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Fechar">
+                                </button>
+                            </div>
+
+                            <div class="modal-body">
+
+                                <p class="text-muted small mb-2">
+                                    Objeto: {{ devolucao.nome_objeto }}
+                                </p>
+
+                                <p class="mb-0" style="white-space: pre-wrap;">{{ devolucao.observacao }}</p>
+
+                            </div>
+
+                            <div class="modal-footer">
+                                <button
+                                    type="button"
+                                    class="btn btn-success"
+                                    data-bs-dismiss="modal">
+                                    Fechar
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                {% endif %}
+            {% endfor %}
+
             {% else %}
 
-            <!-- Estado vazio -->
             <div class="text-center py-5">
+
                 <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
 
-                <h5 class="fw-bold">Nenhuma devolução registrada</h5>
+                <h5 class="fw-bold">
+                    Nenhuma devolução registrada
+                </h5>
 
                 <p class="text-muted mb-0">
                     Ainda não existem registros de objetos devolvidos no sistema.
                 </p>
+
             </div>
 
             {% endif %}
