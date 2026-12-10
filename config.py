@@ -18,6 +18,9 @@ class Config:
         "DB_NAME",
         "sistema_objetos_perdidos"
     )
+    SUAP_URL = os.getenv('SUAP_URL', 'https://suap.ifrn.edu.br')
+    SUAP_CLIENT_ID = os.getenv('SUAP_CLIENT_ID')
+    SUAP_CLIENT_SECRET = os.getenv('SUAP_CLIENT_SECRET')
 
     SECRET_KEY = os.getenv(
         "SECRET_KEY",

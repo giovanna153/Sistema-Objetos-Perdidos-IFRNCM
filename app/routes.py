@@ -1,5 +1,6 @@
-from flask import render_template, request, redirect, url_for, flash
+from flask import render_template, request, redirect, url_for, flash, session
 from flask_login import login_user, login_required, logout_user, current_user
+from secrets import token_urlsafe
 
 
 from app import app, db
@@ -21,6 +22,8 @@ from app.services.objeto_service import cadastrar_objeto
 from app.services.objeto_listagem_service import listar_objetos
 from app.services.devolucao_service import cadastrar_devolucao
 from app.services.devolucao_service import (cadastrar_devolucao, listar_devolucoes)
+from app.services.autenticacao_suap import SuapAuthenticationService
+from app.services.autenticacao import AuthenticationService
 
 
 
@@ -368,3 +371,43 @@ def cadastro():
             return redirect(url_for('cadastro'))
        
     return render_template('cadastro.html', form=form)
+
+
+@app.route('/login-suap')
+def login_suap():
+    state = token_urlsafe(32)
+    redirect_uri = request.host_url.rstrip('/') + url_for('suap_callback')
+    session['suap_oauth_state'] = state
+    return redirect(SuapAuthenticationService.authorization_url(state, redirect_uri))
+
+
+@app.route('/suap/callback')
+def suap_callback():
+    state = session.pop('suap_oauth_state', None)
+    if request.args.get('error') or not state or state != request.args.get('state', ''):
+        flash('Falha na autenticação do SUAP.', 'warning')
+        return redirect(url_for('login'))
+
+    # codigo de acesso temporario
+    code = request.args.get('code')
+    if not code:
+        flash('Código de autorização do SUAP não recebido.', 'warning')
+        return redirect(url_for('login'))
+
+    redirect_uri = request.host_url.rstrip('/') + url_for('suap_callback')
+    tokens = SuapAuthenticationService.exchange_code(code, redirect_uri)
+    if not tokens or not tokens.get('access_token'):
+        flash('Não foi possível obter o token do SUAP.', 'warning')
+        return redirect(url_for('login'))
+
+    dados = SuapAuthenticationService.meus_dados(tokens['access_token'])
+
+    if dados.get("tipo_vinculo") != "Aluno":
+        if AuthenticationService.login_suap(dados) is None:
+            flash('Não foi possível vincular esta conta SUAP a um usuário local.', 'warning')
+            return redirect(url_for('login'))
+
+        return redirect(url_for("dashboard"))
+    else:
+        flash('A área autenticada está habilitada somente para servidores.', 'warning')
+        return redirect(url_for('index'))
