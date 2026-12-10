@@ -396,6 +396,7 @@ def suap_callback():
 
     redirect_uri = request.host_url.rstrip('/') + url_for('suap_callback')
     tokens = SuapAuthenticationService.exchange_code(code, redirect_uri)
+    print(tokens)
     if not tokens or not tokens.get('access_token'):
         flash('Não foi possível obter o token do SUAP.', 'warning')
         return redirect(url_for('login'))
