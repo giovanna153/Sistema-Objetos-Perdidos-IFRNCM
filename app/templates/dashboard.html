@@ -94,7 +94,7 @@
                                     <td class="ps-3">
                                         {% if objeto.foto %}
                                             <img
-                                                src="{{ url_for('static', filename=objeto.foto) }}"
+                                                src="{{ objeto.foto }}"
                                                 alt="{{ objeto.nome_objeto }}"
                                                 class="rounded border"
                                                 width="50"

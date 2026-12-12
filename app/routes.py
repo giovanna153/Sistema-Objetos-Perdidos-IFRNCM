@@ -24,6 +24,7 @@ from app.services.devolucao_service import cadastrar_devolucao
 from app.services.devolucao_service import (cadastrar_devolucao, listar_devolucoes)
 from app.services.autenticacao_suap import SuapAuthenticationService
 from app.services.autenticacao import AuthenticationService
+from app.services.storage_service import enviar_foto
 
 
 
@@ -153,7 +154,7 @@ def cadastrar_novo_objeto():
             if not arquivo or not arquivo.filename:
                 arquivo = request.files.get("foto_galeria")
 
-            caminho_foto = None
+            
 
             if arquivo and arquivo.filename:
                 extensao = os.path.splitext(arquivo.filename)[1].lower()
@@ -162,24 +163,9 @@ def cadastrar_novo_objeto():
                     flash("Selecione uma imagem JPG ou PNG.", "error")
                     return render_template("cadastrar.html", form=form)
 
-                nome_arquivo = secure_filename(arquivo.filename)
-                nome_arquivo = f"{current_user.id}_{nome_arquivo}"
+                
 
-                pasta_uploads = os.path.join(
-                    app.root_path,
-                    "static",
-                    "uploads"
-                )
-                os.makedirs(pasta_uploads, exist_ok=True)
-
-                caminho_completo = os.path.join(
-                    pasta_uploads,
-                    nome_arquivo
-                )
-
-                arquivo.save(caminho_completo)
-
-                caminho_foto = f"uploads/{nome_arquivo}"
+                caminho_foto = enviar_foto(arquivo, current_user.id)
 
             cadastrar_objeto(
                 form,

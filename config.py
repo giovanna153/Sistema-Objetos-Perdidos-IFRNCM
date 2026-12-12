@@ -18,6 +18,11 @@ class Config:
         "DB_NAME",
         "sistema_objetos_perdidos"
     )
+
+     # Configurações do Supabase Storage
+    SUPABASE_URL = os.getenv("SUPABASE_URL")
+    SUPABASE_KEY = os.getenv("SUPABASE_KEY")
+    
     SUAP_URL = os.getenv('SUAP_URL', 'https://suap.ifrn.edu.br')
     SUAP_CLIENT_ID = os.getenv('SUAP_CLIENT_ID')
     SUAP_CLIENT_SECRET = os.getenv('SUAP_CLIENT_SECRET')
@@ -51,4 +56,5 @@ class Config:
             f"postgresql+psycopg2://"
             f"{DB_USERNAME}:{quote_plus(DB_PASSWORD)}"
             f"@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+            
         )
