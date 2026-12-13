@@ -178,14 +178,10 @@ def cadastrar_novo_objeto():
 
         except Exception as erro:
             db.session.rollback()
-            print("ERRO AO CADASTRAR OBJETO:", repr(erro))
+            import traceback
+            print("ERRO AO CADASTRAR OBJETO:", repr(erro), flush=True)
+            traceback.print_exc()
             flash("Não foi possível cadastrar o objeto.", "error")
-
-        except Exception as erro:
-            db.session.rollback()
-            print("ERRO AO CADASTRAR OBJETO:", repr(erro))
-            flash("Não foi possível cadastrar o objeto.", "error")
-
 
     return render_template("cadastrar.html", form=form)
 
