@@ -336,7 +336,7 @@ def suap_callback():
 
     dados = SuapAuthenticationService.meus_dados(tokens['access_token'])
 
-    if dados.get("tipo_vinculo") == "Aluno":
+    if dados.get("tipo_vinculo") != "Aluno":
         if AuthenticationService.login_suap(dados) is None:
             flash('Não foi possível vincular esta conta SUAP a um usuário local.', 'warning')
             return redirect(url_for('login'))
