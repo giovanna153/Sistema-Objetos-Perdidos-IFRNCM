@@ -1,10 +1,10 @@
+
 {% extends "base.html" %}
 
 {% block content %}
 
 <div class="container py-4">
 
-    <!-- Cabeçalho -->
     <div class="mb-4">
         <h2 class="fw-bold mb-1">Cadastrar devolução</h2>
         <p class="text-muted mb-0">
@@ -15,7 +15,6 @@
     <div class="row justify-content-center">
         <div class="col-lg-9 col-xl-8">
 
-            <!-- Confirmação da devolução -->
             {% if devolucao_registrada %}
                 <div class="alert alert-success border-0 shadow-sm rounded-3 mb-4">
                     <div class="d-flex align-items-center mb-3">
@@ -45,107 +44,286 @@
                 </div>
             {% endif %}
 
-            <!-- Formulário -->
-            <div class="card border-0 shadow-sm rounded-3">
+            {% if not devolucao_registrada %}
+                <div class="card border-0 shadow-sm rounded-3">
 
-                <div class="card-header bg-white border-0 pt-4 px-4">
-                    <h5 class="fw-bold mb-1">
-                        <i class="fas fa-clipboard-list text-success me-2"></i>
-                        Informações da devolução
-                    </h5>
-                    <p class="text-muted small mb-0">
-                        Preencha os dados abaixo para registrar a entrega.
-                    </p>
-                </div>
+                    <div class="card-header bg-white border-0 pt-4 px-4">
+                        <h5 class="fw-bold mb-1">
+                            <i class="fas fa-clipboard-list text-success me-2"></i>
+                            Informações da devolução
+                        </h5>
+                        <p class="text-muted small mb-0">
+                            Preencha os dados abaixo para registrar a entrega.
+                        </p>
+                    </div>
 
-                <div class="card-body p-4">
+                    <div class="card-body p-4">
 
-                    <form method="POST">
+                        <form method="POST">
 
-                        {{ form.hidden_tag() }}
+                            {{ form.hidden_tag() }}
 
-                        <!-- Objeto -->
-                        <div class="mb-4">
-                            {{ form.objeto_id.label(class="form-label fw-semibold") }}
+                            <div class="mb-4">
 
-                            {{ form.objeto_id(class="form-select") }}
+                                {{ form.objeto_id(class="d-none", id="objeto_id") }}
 
-                            {% for erro in form.objeto_id.errors %}
-                                <div class="text-danger small mt-1">{{ erro }}</div>
-                            {% endfor %}
+                                {% if objeto_selecionado %}
 
-                            {% if not form.objeto_id.choices %}
-                                <div class="form-text">
-                                    <i class="fas fa-info-circle me-1"></i>
-                                    Não existem objetos disponíveis para devolução.
+                                    <label class="form-label fw-semibold">
+                                        Objeto selecionado
+                                    </label>
+
+                                    <div class="border rounded-3 p-3 bg-light">
+                                        <div class="d-flex align-items-center gap-3">
+
+                                            {% if objeto_selecionado.foto %}
+                                                <img
+                                                    src="{{ objeto_selecionado.foto }}"
+                                                    alt="Foto de {{ objeto_selecionado.nome_objeto }}"
+                                                    class="rounded border"
+                                                    style="width: 85px; height: 85px; object-fit: cover;">
+                                            {% else %}
+                                                <div class="bg-white rounded border d-flex align-items-center justify-content-center"
+                                                     style="width: 85px; height: 85px;">
+                                                    <i class="fas fa-image text-muted fa-2x"></i>
+                                                </div>
+                                            {% endif %}
+
+                                            <div>
+                                                <h6 class="fw-bold mb-1">
+                                                    {{ objeto_selecionado.nome_objeto }}
+                                                </h6>
+
+                                                <small class="text-muted d-block">
+                                                    {{ objeto_selecionado.categoria.nome }}
+                                                </small>
+
+                                                <small class="text-muted d-block">
+                                                    {{ objeto_selecionado.local.nome }}
+                                                </small>
+
+                                                <small class="text-muted d-block">
+                                                    Encontrado em {{ objeto_selecionado.data.strftime('%d/%m/%Y') }}
+                                                </small>
+                                            </div>
+
+                                            <div class="ms-auto">
+                                                <i class="fas fa-check-circle text-success fa-lg"></i>
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+                                {% else %}
+
+                                    <label class="form-label fw-semibold">
+                                        Selecione o objeto
+                                    </label>
+
+                                    <div class="dropdown">
+
+                                        <button
+                                            class="form-select text-start d-flex align-items-center justify-content-between"
+                                            type="button"
+                                            id="seletorObjeto"
+                                            data-bs-toggle="dropdown"
+                                            aria-expanded="false">
+
+                                            <span id="textoObjeto">
+                                                Selecione um objeto
+                                            </span>
+
+                                        </button>
+
+                                        <div
+                                            class="dropdown-menu w-100 p-2 shadow"
+                                            aria-labelledby="seletorObjeto"
+                                            style="max-height: 350px; overflow-y: auto;">
+
+                                            {% for objeto in objetos %}
+
+                                                <button
+                                                    type="button"
+                                                    class="dropdown-item rounded-2 p-2 mb-1 opcao-objeto"
+                                                    data-id="{{ objeto.id }}"
+                                                    data-nome="{{ objeto.nome_objeto }}">
+
+                                                    <div class="d-flex align-items-center gap-3">
+
+                                                        {% if objeto.foto %}
+                                                            <img
+                                                                src="{{ objeto.foto }}"
+                                                                alt="Foto de {{ objeto.nome_objeto }}"
+                                                                class="rounded border"
+                                                                style="width: 65px; height: 65px; object-fit: cover; flex-shrink: 0;">
+                                                        {% else %}
+                                                            <div
+                                                                class="bg-light rounded border d-flex align-items-center justify-content-center"
+                                                                style="width: 65px; height: 65px; flex-shrink: 0;">
+                                                                <i class="fas fa-image text-muted fa-lg"></i>
+                                                            </div>
+                                                        {% endif %}
+
+                                                        <div class="text-wrap">
+
+                                                            <div class="fw-semibold text-dark">
+                                                                {{ objeto.nome_objeto }}
+                                                            </div>
+
+                                                            <small class="text-muted d-block">
+                                                                {{ objeto.categoria.nome }} — {{ objeto.local.nome }}
+                                                            </small>
+
+                                                            <small class="text-muted d-block">
+                                                                Encontrado em {{ objeto.data.strftime('%d/%m/%Y') }}
+                                                            </small>
+
+                                                        </div>
+
+                                                    </div>
+
+                                                </button>
+
+                                            {% endfor %}
+
+                                            {% if not objetos %}
+                                                <div class="text-center text-muted small p-3">
+                                                    Não existem objetos disponíveis para devolução.
+                                                </div>
+                                            {% endif %}
+
+                                        </div>
+                                    </div>
+
+                                {% endif %}
+
+                                {% for erro in form.objeto_id.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ erro }}
+                                    </div>
+                                {% endfor %}
+
+                                {% if not objetos and not objeto_selecionado %}
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        Não existem objetos disponíveis para devolução.
+                                    </div>
+                                {% endif %}
+
+                            </div>
+
+                            <hr class="my-4">
+
+                            <h6 class="fw-bold mb-3">
+                                <i class="fas fa-user text-success me-2"></i>
+                                Dados do aluno
+                            </h6>
+
+                            <div class="mb-3">
+                                {{ form.nome_aluno.label(class="form-label fw-semibold") }}
+
+                                {{ form.nome_aluno(class="form-control", placeholder="Digite o nome completo") }}
+
+                                {% for erro in form.nome_aluno.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ erro }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+                                    {{ form.matricula_aluno.label(class="form-label fw-semibold") }}
+
+                                    {{ form.matricula_aluno(class="form-control", placeholder="Digite a matrícula") }}
+
+                                    {% for erro in form.matricula_aluno.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ erro }}
+                                        </div>
+                                    {% endfor %}
                                 </div>
-                            {% endif %}
-                        </div>
 
-                        <hr class="my-4">
+                                <div class="col-md-6">
+                                    {{ form.turma_aluno.label(class="form-label fw-semibold") }}
 
-                        <!-- Dados do aluno -->
-                        <h6 class="fw-bold mb-3">
-                            <i class="fas fa-user text-success me-2"></i>
-                            Dados do aluno
-                        </h6>
+                                    {{ form.turma_aluno(class="form-control", placeholder="Digite a turma") }}
 
-                        <div class="mb-3">
-                            {{ form.nome_aluno.label(class="form-label fw-semibold") }}
-                            {{ form.nome_aluno(class="form-control", placeholder="Digite o nome completo") }}
+                                    {% for erro in form.turma_aluno.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ erro }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
 
-                            {% for erro in form.nome_aluno.errors %}
-                                <div class="text-danger small mt-1">{{ erro }}</div>
-                            {% endfor %}
-                        </div>
+                            </div>
 
-                        <div class="row g-3">
+                            <hr class="my-4">
 
-                            <div class="col-md-6">
-                                {{ form.matricula_aluno.label(class="form-label fw-semibold") }}
-                                {{ form.matricula_aluno(class="form-control", placeholder="Digite a matrícula") }}
+                            <div class="mb-4">
+                                {{ form.observacao.label(class="form-label fw-semibold") }}
 
-                                {% for erro in form.matricula_aluno.errors %}
-                                    <div class="text-danger small mt-1">{{ erro }}</div>
+                                {{ form.observacao(class="form-control", rows="4", placeholder="Adicione alguma observação, se necessário...") }}
+
+                                {% for erro in form.observacao.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ erro }}
+                                    </div>
                                 {% endfor %}
                             </div>
 
-                            <div class="col-md-6">
-                                {{ form.turma_aluno.label(class="form-label fw-semibold") }}
-                                {{ form.turma_aluno(class="form-control", placeholder="Digite a turma") }}
-
-                                {% for erro in form.turma_aluno.errors %}
-                                    <div class="text-danger small mt-1">{{ erro }}</div>
-                                {% endfor %}
+                            <div class="d-flex justify-content-end">
+                                {{ form.submit(class="btn btn-danger px-4 py-2 fw-semibold") }}
                             </div>
 
-                        </div>
+                        </form>
 
-                        <hr class="my-4">
-
-                        <!-- Observação -->
-                        <div class="mb-4">
-                            {{ form.observacao.label(class="form-label fw-semibold") }}
-                            {{ form.observacao(class="form-control", rows="4", placeholder="Adicione alguma observação, se necessário...") }}
-
-                            {% for erro in form.observacao.errors %}
-                                <div class="text-danger small mt-1">{{ erro }}</div>
-                            {% endfor %}
-                        </div>
-
-                        <!-- Botão -->
-                        <div class="d-flex justify-content-end">
-                            {{ form.submit(class="btn btn-danger px-4 py-2 fw-semibold") }}
-                        </div>
-
-                    </form>
-
+                    </div>
                 </div>
-            </div>
+            {% endif %}
 
         </div>
     </div>
 
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const campoObjeto = document.getElementById('objeto_id');
+    const textoObjeto = document.getElementById('textoObjeto');
+    const opcoes = document.querySelectorAll('.opcao-objeto');
+    const seletor = document.getElementById('seletorObjeto');
+
+    if (!campoObjeto || !textoObjeto || !seletor) {
+        return;
+    }
+
+    opcoes.forEach(function (opcao) {
+
+        opcao.addEventListener('click', function () {
+
+            const id = this.dataset.id;
+            const nome = this.dataset.nome;
+
+            campoObjeto.value = id;
+            textoObjeto.textContent = nome;
+
+            opcoes.forEach(function (item) {
+                item.classList.remove('active');
+            });
+
+            this.classList.add('active');
+
+            const dropdown = bootstrap.Dropdown.getOrCreateInstance(seletor);
+            dropdown.hide();
+
+        });
+
+    });
+
+});
+</script>
 
 {% endblock %}

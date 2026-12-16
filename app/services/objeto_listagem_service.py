@@ -35,9 +35,8 @@ def listar_objetos(dias=None, categoria=None, local=None, pagina=1):
     # Ordenar do mais recente para o mais antigo
     consulta = consulta.order_by(Objeto.id.desc())
 
-    # Paginação: 8 objetos por página
     return consulta.paginate(
         page=pagina,
-        per_page=8,
+        per_page=10,
         error_out=False
-    )
+)

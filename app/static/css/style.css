@@ -844,3 +844,53 @@ body:has(.pagina-login) .conteudo-principal {
 .botao-login-secundario:hover {
     background-color: #DEE2E6;
 }
+
+/* CORES DOS BOTÕES DA PÁGINA DE OBJETOS */
+
+.pagina-objetos .objeto-card .btn-primary {
+    background: #347A4B !important;
+    background-color: #347A4B !important;
+    border: 1px solid #347A4B !important;
+    color: #FFFFFF !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+}
+
+.pagina-objetos .objeto-card .btn-primary:hover,
+.pagina-objetos .objeto-card .btn-primary:focus,
+.pagina-objetos .objeto-card .btn-primary:active {
+    background: #2C6840 !important;
+    border-color: #2C6840 !important;
+    color: #FFFFFF !important;
+}
+
+/* DEVOLVER - CINZA */
+.pagina-objetos .objeto-card .btn-secondary {
+    background-color: #747C78 !important;
+    border-color: #747C78 !important;
+    color: #FFFFFF !important;
+}
+
+/* EXCLUIR - VERMELHO */
+.pagina-objetos .modal-footer .btn-danger {
+    background-color: #dc3545 !important;
+    border-color: #dc3545 !important;
+    color: #FFFFFF !important;
+}
+
+/* BOTÃO VER MAIS INFORMAÇÕES */
+.pagina-objetos .objeto-card .btn-ver-mais {
+    background-color: #347A4B !important;
+    border: 1px solid #347A4B !important;
+    color: #FFFFFF !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+}
+
+.pagina-objetos .objeto-card .btn-ver-mais:hover,
+.pagina-objetos .objeto-card .btn-ver-mais:focus,
+.pagina-objetos .objeto-card .btn-ver-mais:active {
+    background-color: #2C6840 !important;
+    border-color: #2C6840 !important;
+    color: #FFFFFF !important;
+}

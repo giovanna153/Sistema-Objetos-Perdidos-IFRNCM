@@ -237,6 +237,8 @@ def listar_objetos_cadastrados():
         categoria_selecionada=categoria,
         local_selecionado=local
     )
+
+
 @app.route('/devolucao', methods=['GET', 'POST'])
 @login_required
 def devolucao():
@@ -244,7 +246,6 @@ def devolucao():
     form = DevolucaoForm()
     devolucao_registrada = None
 
-    # Buscar objetos que ainda não foram devolvidos
     objetos = Objeto.query.outerjoin(Devolucao).filter(
         Devolucao.id.is_(None)
     ).all()
@@ -260,40 +261,73 @@ def devolucao():
         for objeto in objetos
     ]
 
+    if request.method == 'GET':
+        objeto_id = request.args.get('objeto_id', type=int)
+
+        if objeto_id is not None:
+            form.objeto_id.data = objeto_id
+
+    objeto_selecionado = next(
+        (
+            objeto for objeto in objetos
+            if objeto.id == form.objeto_id.data
+        ),
+        None
+    )
+
+    if request.method == 'GET' and request.args.get('objeto_id', type=int):
+        if objeto_selecionado is None:
+            flash(
+                'Este objeto não está disponível para devolução.',
+                'warning'
+            )
+
     if form.validate_on_submit():
 
-        try:
-            devolucao_registrada = cadastrar_devolucao(form)
-
+        if objeto_selecionado is None:
             flash(
-                'Devolução registrada com sucesso!',
-                'success'
+                'Este objeto não está disponível para devolução.',
+                'warning'
             )
+        else:
+            try:
+                devolucao_registrada = cadastrar_devolucao(form)
 
-            return render_template(
-                'devolucao.html',
-                form=form,
-                devolucao_registrada=devolucao_registrada
-            )
+                flash(
+                    'Devolução registrada com sucesso!',
+                    'success'
+                )
 
-        except Exception as erro:
-            db.session.rollback()
+                return render_template(
+                    'devolucao.html',
+                    form=form,
+                    devolucao_registrada=devolucao_registrada,
+                    objeto_selecionado=objeto_selecionado,
+                    objetos=objetos
+                )
 
-            print(
-                "ERRO AO CADASTRAR DEVOLUÇÃO:",
-                repr(erro)
-            )
+            except Exception as erro:
+                db.session.rollback()
 
-            flash(
-                'Não foi possível registrar a devolução.',
-                'error'
-            )
+                print(
+                    "ERRO AO CADASTRAR DEVOLUÇÃO:",
+                    repr(erro)
+                )
+
+                flash(
+                    'Não foi possível registrar a devolução.',
+                    'error'
+                )
 
     return render_template(
         'devolucao.html',
         form=form,
-        devolucao_registrada=devolucao_registrada
+        devolucao_registrada=devolucao_registrada,
+        objeto_selecionado=objeto_selecionado,
+        objetos=objetos
     )
+
+
 
 @app.route('/admin/devolucoes')
 @login_required
