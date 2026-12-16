@@ -345,3 +345,109 @@ def suap_callback():
     else:
         flash('A área autenticada está habilitada somente para servidores.', 'warning')
         return redirect(url_for('index'))
+
+
+
+
+@app.route("/objetos/editar/<int:id>", methods=["GET", "POST"])
+@login_required
+def editar_objeto(id):
+
+    objeto = Objeto.query.get_or_404(id)
+    form = ObjetoForm()
+
+    # Carregar categorias
+    categorias = Categoria.query.order_by(Categoria.nome).all()
+    form.categoria_id.choices = [
+        (categoria.id, categoria.nome)
+        for categoria in categorias
+    ]
+
+    # Carregar locais
+    locais = Local.query.order_by(Local.nome).all()
+    form.local_id.choices = [
+        (local.id, local.nome)
+        for local in locais
+    ]
+
+    # Preencher formulário com os dados atuais
+    if request.method == "GET":
+        form.nome.data = objeto.nome_objeto
+        form.descricao.data = objeto.descricao
+        form.data.data = objeto.data
+        form.local_id.data = objeto.local_id
+        form.detalhes_local.data = objeto.detalhes_local
+        form.categoria_id.data = objeto.categoria_id
+        form.nome_encontrou.data = objeto.nome_encontrou
+        form.matricula.data = objeto.matricula
+        form.turma.data = objeto.turma
+
+    if form.validate_on_submit():
+        try:
+            objeto.nome_objeto = form.nome.data
+            objeto.descricao = form.descricao.data
+            objeto.data = form.data.data
+            objeto.local_id = form.local_id.data
+            objeto.detalhes_local = form.detalhes_local.data
+            objeto.categoria_id = form.categoria_id.data
+            objeto.nome_encontrou = form.nome_encontrou.data
+            objeto.matricula = form.matricula.data
+            objeto.turma = form.turma.data
+
+            # Atualizar foto somente se uma nova for enviada
+            arquivo = form.foto.data
+
+            if arquivo and arquivo.filename:
+                extensao = os.path.splitext(
+                    arquivo.filename
+                )[1].lower()
+
+                if extensao not in [".jpg", ".jpeg", ".png"]:
+                    flash("Selecione uma imagem JPG ou PNG.", "error")
+                    return render_template(
+                        "editar_objeto.html",
+                        form=form,
+                        objeto=objeto
+                    )
+
+                objeto.foto = enviar_foto(
+                    arquivo,
+                    current_user.id
+                )
+
+            db.session.commit()
+
+            flash("Objeto atualizado com sucesso!", "success")
+
+            return redirect(url_for("listar_objetos_cadastrados"))
+
+        except Exception as erro:
+            db.session.rollback()
+
+            print("ERRO AO EDITAR OBJETO:", repr(erro), flush=True)
+
+            flash("Não foi possível editar o objeto.", "error")
+
+    return render_template(
+        "editar_objeto.html",
+        form=form,
+        objeto=objeto
+    )
+
+@app.route("/objetos/excluir/<int:id>", methods=["POST"])
+@login_required
+def excluir_objeto(id):
+    objeto = Objeto.query.get_or_404(id)
+
+    try:
+        db.session.delete(objeto)
+        db.session.commit()
+
+        flash("Objeto excluído com sucesso!", "success")
+
+    except Exception as erro:
+        db.session.rollback()
+        print("ERRO AO EXCLUIR OBJETO:", repr(erro), flush=True)
+        flash("Não foi possível excluir o objeto.", "error")
+
+    return redirect(url_for("dashboard"))

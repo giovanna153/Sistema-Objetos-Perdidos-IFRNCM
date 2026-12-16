@@ -1,0 +1,135 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="card border-0 shadow-sm mx-auto"
+         style="max-width: 700px;">
+
+        <div class="card-body p-4">
+
+            <h3 class="fw-bold mb-4">
+                <i class="fas fa-edit text-success me-2"></i>
+                Editar objeto
+            </h3>
+
+            <p class="text-muted mb-4">
+                Atualize as informações do objeto encontrado.
+            </p>
+
+            <form method="POST" enctype="multipart/form-data">
+
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    {{ form.nome.label(class="form-label fw-semibold") }}
+                    {{ form.nome(class="form-control") }}
+
+                    {% for erro in form.nome.errors %}
+                        <small class="text-danger">{{ erro }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.descricao.label(class="form-label fw-semibold") }}
+                    {{ form.descricao(class="form-control", rows="3") }}
+
+                    {% for erro in form.descricao.errors %}
+                        <small class="text-danger">{{ erro }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.data.label(class="form-label fw-semibold") }}
+                    {{ form.data(class="form-control") }}
+
+                    {% for erro in form.data.errors %}
+                        <small class="text-danger">{{ erro }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.categoria_id.label(class="form-label fw-semibold") }}
+                    {{ form.categoria_id(class="form-select") }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.local_id.label(class="form-label fw-semibold") }}
+                    {{ form.local_id(class="form-select") }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.detalhes_local.label(class="form-label fw-semibold") }}
+                    {{ form.detalhes_local(class="form-control") }}
+                </div>
+
+                <hr class="my-4">
+
+                <h5 class="fw-bold mb-3">Informações de quem encontrou</h5>
+
+                <div class="mb-3">
+                    {{ form.nome_encontrou.label(class="form-label fw-semibold") }}
+                    {{ form.nome_encontrou(class="form-control") }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.matricula.label(class="form-label fw-semibold") }}
+                    {{ form.matricula(class="form-control") }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.turma.label(class="form-label fw-semibold") }}
+                    {{ form.turma(class="form-control") }}
+                </div>
+
+                <hr class="my-4">
+
+                <h5 class="fw-bold mb-3">Foto do objeto</h5>
+
+                {% if objeto.foto %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Foto atual
+                        </label>
+
+                        <div>
+                            <img src="{{ objeto.foto }}"
+                                 alt="Foto atual do objeto"
+                                 class="rounded border"
+                                 style="max-width: 200px; max-height: 200px; object-fit: contain;">
+                        </div>
+                    </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    {{ form.foto.label(class="form-label fw-semibold") }}
+                    {{ form.foto(class="form-control") }}
+
+                    <small class="text-muted">
+                        Se não selecionar uma nova foto, a imagem atual será mantida.
+                    </small>
+                </div>
+
+                <div class="d-flex gap-2 mt-4 flex-wrap">
+
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save me-1"></i>
+                        Salvar alterações
+                    </button>
+
+                    <a href="{{ url_for('listar_objetos_cadastrados') }}"
+                       class="btn btn-secondary">
+                        Cancelar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

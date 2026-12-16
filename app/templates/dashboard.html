@@ -1,10 +1,10 @@
+
 {% extends "base.html" %}
 
 {% block content %}
 
 <div class="container py-4">
 
-    <!-- Cabeçalho -->
     <div class="mb-4">
         <h2 class="fw-bold mb-1">Painel de Controle</h2>
         <p class="text-muted mb-0">
@@ -84,13 +84,19 @@
                                     <th class="ps-3">Imagem</th>
                                     <th>Objeto</th>
                                     <th>Data do cadastro</th>
-                                    <th class="text-end pe-3">Situação</th>
+                                    <th>Situação</th>
+
+                                    {% if current_user.is_authenticated %}
+                                    <th class="text-center">Ações</th>
+                                    {% endif %}
                                 </tr>
                             </thead>
 
                             <tbody>
+
                                 {% for objeto in ultimos_objetos %}
                                 <tr>
+
                                     <td class="ps-3">
                                         {% if objeto.foto %}
                                             <img
@@ -117,7 +123,7 @@
                                         {{ objeto.data.strftime('%d/%m/%Y') }}
                                     </td>
 
-                                    <td class="text-end pe-3">
+                                    <td>
                                         {% if objeto.devolucao %}
                                             <span class="badge bg-success bg-opacity-10 text-success">
                                                 Devolvido
@@ -128,12 +134,44 @@
                                             </span>
                                         {% endif %}
                                     </td>
+
+                                    {% if current_user.is_authenticated %}
+                                    <td>
+                                        <div class="d-flex justify-content-center gap-2">
+
+                                            <a href="{{ url_for('editar_objeto', id=objeto.id) }}"
+                                               class="btn btn-primary btn-sm"
+                                               title="Editar objeto">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+
+                                            <form method="POST"
+                                                  action="{{ url_for('excluir_objeto', id=objeto.id) }}"
+                                                  onsubmit="return confirm('Deseja realmente excluir este objeto?');">
+
+                                                <input type="hidden"
+                                                       name="csrf_token"
+                                                       value="{{ csrf_token() }}">
+
+                                                <button type="submit"
+                                                        class="btn btn-danger btn-sm"
+                                                        title="Excluir objeto">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+                                    </td>
+                                    {% endif %}
+
                                 </tr>
                                 {% endfor %}
-                            </tbody>
 
+                            </tbody>
                         </table>
                     </div>
+
                     {% else %}
                     <div class="text-center text-muted py-5">
                         <i class="fas fa-box-open text-success fa-2x mb-2"></i>
@@ -174,10 +212,11 @@
                             <tbody>
                                 {% for devolucao in ultimas_devolucoes %}
                                 <tr>
+
                                     <td class="ps-3">
                                         {% if devolucao.objeto and devolucao.objeto.foto %}
                                             <img
-                                                src="{{ url_for('static', filename=devolucao.objeto.foto) }}"
+                                                src="{{ devolucao.objeto.foto }}"
                                                 alt="{{ devolucao.nome_objeto }}"
                                                 class="rounded border"
                                                 width="50"
@@ -203,12 +242,14 @@
                                     <td class="text-end pe-3 text-muted">
                                         {{ devolucao.data_devolucao.strftime('%d/%m/%Y') }}
                                     </td>
+
                                 </tr>
                                 {% endfor %}
                             </tbody>
 
                         </table>
                     </div>
+
                     {% else %}
                     <div class="text-center text-muted py-5">
                         <i class="fas fa-clipboard-list text-success fa-2x mb-2"></i>

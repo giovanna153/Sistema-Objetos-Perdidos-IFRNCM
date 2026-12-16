@@ -1,46 +1,35 @@
-{% extends "base.html" %}
 
+{% extends "base.html" %}
 
 {% block content %}
 
-
 <div class="container py-4 pagina-objetos">
-
 
     <h2 class="fw-bold mb-4">Objetos encontrados</h2>
 
-
+    <!-- FILTROS -->
     <div class="card filtros-objetos mb-4">
         <div class="card-body">
 
-
             <h5 class="fw-bold mb-3">Filtrar objetos</h5>
-
 
             <form method="GET" action="{{ url_for('listar_objetos_cadastrados') }}">
 
-
                 <div class="row g-3">
-
 
                     <div class="col-md-4">
                         <label for="categoriaFiltro" class="form-label">
                             Categoria
                         </label>
 
+                        <select name="categoria"
+                                id="categoriaFiltro"
+                                class="form-select">
 
-                        <select
-                            name="categoria"
-                            id="categoriaFiltro"
-                            class="form-select"
-                        >
-                            <option
-                                value="todos"
-                                {% if categoria_selecionada == 'todos' %}selected{% endif %}
-                            >
+                            <option value="todos"
+                                {% if categoria_selecionada == 'todos' %}selected{% endif %}>
                                 Todas as categorias
                             </option>
-
 
                             {% for nome in [
                                 'Acessórios',
@@ -51,35 +40,28 @@
                                 'Roupas',
                                 'Outros'
                             ] %}
-                                <option
-                                    value="{{ nome }}"
-                                    {% if categoria_selecionada == nome %}selected{% endif %}
-                                >
+                                <option value="{{ nome }}"
+                                    {% if categoria_selecionada == nome %}selected{% endif %}>
                                     {{ nome }}
                                 </option>
                             {% endfor %}
+
                         </select>
                     </div>
-
 
                     <div class="col-md-4">
                         <label for="localFiltro" class="form-label">
                             Local
                         </label>
 
+                        <select name="local"
+                                id="localFiltro"
+                                class="form-select">
 
-                        <select
-                            name="local"
-                            id="localFiltro"
-                            class="form-select"
-                        >
-                            <option
-                                value="todos"
-                                {% if local_selecionado == 'todos' %}selected{% endif %}
-                            >
+                            <option value="todos"
+                                {% if local_selecionado == 'todos' %}selected{% endif %}>
                                 Todos os locais
                             </option>
-
 
                             {% for nome in [
                                 'Prédio principal',
@@ -88,214 +70,229 @@
                                 'Núcleo',
                                 'Ginásio'
                             ] %}
-                                <option
-                                    value="{{ nome }}"
-                                    {% if local_selecionado == nome %}selected{% endif %}
-                                >
+                                <option value="{{ nome }}"
+                                    {% if local_selecionado == nome %}selected{% endif %}>
                                     {{ nome }}
                                 </option>
                             {% endfor %}
+
                         </select>
                     </div>
 
-
                     <div class="col-md-4 d-flex align-items-end">
                         <div class="form-check mb-2">
-                            <input
-                                class="form-check-input"
-                                type="checkbox"
-                                id="recentesFiltro"
-                                name="recentes"
-                                value="7"
-                                {% if recentes %}checked{% endif %}
-                            >
 
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   id="recentesFiltro"
+                                   name="recentes"
+                                   value="7"
+                                   {% if recentes %}checked{% endif %}>
 
-                            <label
-                                class="form-check-label"
-                                for="recentesFiltro"
-                            >
+                            <label class="form-check-label"
+                                   for="recentesFiltro">
                                 Objetos encontrados nos últimos 7 dias
                             </label>
+
                         </div>
                     </div>
 
-
                 </div>
 
-
                 <div class="mt-3">
+
                     <button type="submit" class="btn btn-primary">
                         Filtrar
                     </button>
 
-
-                    <a
-                        href="{{ url_for('listar_objetos_cadastrados') }}"
-                        class="btn btn-secondary"
-                    >
+                    <a href="{{ url_for('listar_objetos_cadastrados') }}"
+                       class="btn btn-secondary">
                         Limpar filtros
                     </a>
-                </div>
 
+                </div>
 
             </form>
 
-
         </div>
     </div>
-  
 
-<div id="listaObjetos">
+    <!-- LISTAGEM DE OBJETOS -->
+    <div id="listaObjetos">
 
-    {% if objetos.items %}
+        {% if objetos.items %}
 
         <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-5 g-4">
 
             {% for objeto in objetos.items %}
 
-                <div class="col">
+            <div class="col">
 
-                    <section class="card objeto-card h-100">
+                <section class="card objeto-card h-100">
 
-                        
-                        {% if objeto.foto %}
-                            <img
-                                src="{{ objeto.foto }}"
-                                class="card-img-top objeto-foto"
-                                alt="Foto de {{ objeto.nome_objeto }}"
-                                style="height: 280px; object-fit: contain; background-color: #f8f9fa;"
-                            >
-                        {% else %}
-                            <div
-                                class="d-flex align-items-center justify-content-center bg-light text-secondary"
-                                style="height: 280px;"
-                            >
-                                Sem foto disponível
-                            </div>
-                        {% endif %}
+                    <!-- FOTO -->
+                    {% if objeto.foto %}
 
-                        <div class="card-body d-flex flex-column">
+                        <img src="{{ objeto.foto }}"
+                             class="card-img-top objeto-foto"
+                             alt="Foto de {{ objeto.nome_objeto }}"
+                             style="height: 280px; object-fit: contain; background-color: #f8f9fa;">
 
-                            
-                            <p class="card-text mb-2">
-                                <strong>Local:</strong>
-                                {{ objeto.local.nome }}
-                            </p>
+                    {% else %}
 
-                            
-                            <p class="card-text mb-3">
-                                <strong>Data:</strong>
-                                {{ objeto.data.strftime('%d/%m/%Y') }}
-                            </p>
+                        <div class="d-flex align-items-center justify-content-center bg-light text-secondary"
+                             style="height: 280px;">
+                            Sem foto disponível
+                        </div>
 
-                            
-                            <button
-                                type="button"
+                    {% endif %}
+
+                    <div class="card-body d-flex flex-column">
+
+                        <p class="card-text mb-2">
+                            <strong>Local:</strong>
+                            {{ objeto.local.nome }}
+                        </p>
+
+                        <p class="card-text mb-3">
+                            <strong>Data:</strong>
+                            {{ objeto.data.strftime('%d/%m/%Y') }}
+                        </p>
+
+                        <!-- VER MAIS INFORMAÇÕES -->
+                        <button type="button"
                                 class="btn btn-primary mt-auto"
                                 data-bs-toggle="modal"
-                                data-bs-target="#modalObjeto{{ objeto.id }}"
-                            >
-                                Ver mais informações
+                                data-bs-target="#modalObjeto{{ objeto.id }}">
+
+                            Ver mais informações
+
+                        </button>
+
+                        <!-- BOTÕES DE EDIÇÃO E EXCLUSÃO -->
+                        {% if current_user.is_authenticated %}
+
+                        <div class="d-flex gap-2 mt-2">
+
+                            <a href="{{ url_for('editar_objeto', id=objeto.id) }}"
+                               class="btn btn-primary flex-fill">
+
+                                <i class="fas fa-edit me-1"></i>
+                                Editar
+
+                            </a>
+
+                           
+<form method="POST"
+      action="{{ url_for('excluir_objeto', id=objeto.id) }}"
+      class="flex-fill"
+      onsubmit="return confirm('Tem certeza que deseja excluir este objeto?');">
+
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <button type="submit"
+            class="btn btn-danger w-100">
+
+        <i class="fas fa-trash me-1"></i>
+        Excluir
+
+    </button>
+
+</form>
+
+
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- MODAL DE INFORMAÇÕES -->
+            <div class="modal fade"
+                 id="modalObjeto{{ objeto.id }}"
+                 tabindex="-1"
+                 aria-labelledby="tituloModal{{ objeto.id }}"
+                 aria-hidden="true">
+
+                <div class="modal-dialog modal-dialog-centered">
+
+                    <div class="modal-content">
+
+                        <div class="modal-header">
+
+                            <h5 class="modal-title fw-bold"
+                                id="tituloModal{{ objeto.id }}">
+
+                                {{ objeto.nome_objeto }}
+
+                            </h5>
+
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Fechar">
                             </button>
 
                         </div>
 
-                    </section>
+                        <div class="modal-body">
 
-                </div>
+                            {% if objeto.foto %}
 
+                            <img src="{{ objeto.foto }}"
+                                 class="img-fluid rounded mb-3"
+                                 alt="Foto de {{ objeto.nome_objeto }}"
+                                 style="width: 100%; max-height: 250px; object-fit: contain; background-color: #f8f9fa;">
 
-            
-                <div
-                    class="modal fade"
-                    id="modalObjeto{{ objeto.id }}"
-                    tabindex="-1"
-                    aria-labelledby="tituloModal{{ objeto.id }}"
-                    aria-hidden="true"
-                >
+                            {% endif %}
 
-                    <div class="modal-dialog modal-dialog-centered">
+                            <p>
+                                <strong>Nome do objeto:</strong>
+                                {{ objeto.nome_objeto }}
+                            </p>
 
-                        <div class="modal-content">
+                            <p>
+                                <strong>Descrição:</strong>
+                                {{ objeto.descricao }}
+                            </p>
 
-                        
-                            <div class="modal-header">
+                            <p>
+                                <strong>Data:</strong>
+                                {{ objeto.data.strftime('%d/%m/%Y') }}
+                            </p>
 
-                                <h5
-                                    class="modal-title fw-bold"
-                                    id="tituloModal{{ objeto.id }}"
-                                >
-                                    {{ objeto.nome_objeto }}
-                                </h5>
+                            <p>
+                                <strong>Local:</strong>
+                                {{ objeto.local.nome }}
+                            </p>
 
-                                <button
-                                    type="button"
-                                    class="btn-close"
-                                    data-bs-dismiss="modal"
-                                    aria-label="Fechar"
-                                ></button>
+                            <p>
+                                <strong>Detalhes do local:</strong>
+                                {{ objeto.detalhes_local }}
+                            </p>
 
-                            </div>
+                            <p class="mb-0">
+                                <strong>Categoria:</strong>
+                                {{ objeto.categoria.nome }}
+                            </p>
 
+                        </div>
 
+                        <div class="modal-footer">
 
-                            <div class="modal-body">
-
-                                {% if objeto.foto %}
-                                    <img
-                                        src="{{ objeto.foto }}"
-                                        class="img-fluid rounded mb-3"
-                                        alt="Foto de {{ objeto.nome_objeto }}"
-                                        style="width: 100%; max-height: 250px; object-fit: contain; background-color: #f8f9fa;"
-                                    >
-                                {% endif %}
-
-                                <p>
-                                    <strong>Nome do objeto:</strong>
-                                    {{ objeto.nome_objeto }}
-                                </p>
-
-                                <p>
-                                    <strong>Descrição:</strong>
-                                    {{ objeto.descricao }}
-                                </p>
-
-                                <p>
-                                    <strong>Data:</strong>
-                                    {{ objeto.data.strftime('%d/%m/%Y') }}
-                                </p>
-
-                                <p>
-                                    <strong>Local:</strong>
-                                    {{ objeto.local.nome }}
-                                </p>
-
-                                <p>
-                                    <strong>Detalhes do local:</strong>
-                                    {{ objeto.detalhes_local }}
-                                </p>
-
-                                <p class="mb-0">
-                                    <strong>Categoria:</strong>
-                                    {{ objeto.categoria.nome }}
-                                </p>
-
-                            </div>
-
-
-                            
-                            <div class="modal-footer">
-
-                                <button
-                                    type="button"
+                            <button type="button"
                                     class="btn btn-secondary"
-                                    data-bs-dismiss="modal"
-                                >
-                                    Fechar
-                                </button>
+                                    data-bs-dismiss="modal">
 
-                            </div>
+                                Fechar
+
+                            </button>
 
                         </div>
 
@@ -303,74 +300,103 @@
 
                 </div>
 
+            </div>
+
             {% endfor %}
 
-  </div>
+        </div>
 
+        <!-- PAGINAÇÃO -->
         {% if objetos.pages > 1 %}
-            <nav aria-label="Navegação de páginas" class="mt-4">
-                <ul class="pagination justify-content-center">
 
-                    <!-- Botão anterior -->
-                    <li class="page-item {% if not objetos.has_prev %}disabled{% endif %}">
-                        {% if objetos.has_prev %}
-                            <a class="page-link"
-                               href="{{ url_for(
-                                   'listar_objetos_cadastrados',
-                                   page=objetos.prev_num,
-                                   recentes='7' if recentes else None,
-                                   categoria=categoria_selecionada,
-                                   local=local_selecionado
-                               ) }}">
-                                Anterior
-                            </a>
-                        {% else %}
-                            <span class="page-link">Anterior</span>
-                        {% endif %}
-                    </li>
+        <nav aria-label="Navegação de páginas" class="mt-4">
 
-                    <!-- Números das páginas -->
-                    {% for numero in range(1, objetos.pages + 1) %}
-                        <li class="page-item {% if numero == objetos.page %}active{% endif %}">
-                            <a class="page-link"
-                               href="{{ url_for(
-                                   'listar_objetos_cadastrados',
-                                   page=numero,
-                                   recentes='7' if recentes else None,
-                                   categoria=categoria_selecionada,
-                                   local=local_selecionado
-                               ) }}">
-                                {{ numero }}
-                            </a>
-                        </li>
-                    {% endfor %}
+            <ul class="pagination justify-content-center">
 
-                    <!-- Botão próxima -->
-                    <li class="page-item {% if not objetos.has_next %}disabled{% endif %}">
-                        {% if objetos.has_next %}
-                            <a class="page-link"
-                               href="{{ url_for(
-                                   'listar_objetos_cadastrados',
-                                   page=objetos.next_num,
-                                   recentes='7' if recentes else None,
-                                   categoria=categoria_selecionada,
-                                   local=local_selecionado
-                               ) }}">
-                                Próxima
-                            </a>
-                        {% else %}
-                            <span class="page-link">Próxima</span>
-                        {% endif %}
-                    </li>
+                <!-- ANTERIOR -->
+                <li class="page-item {% if not objetos.has_prev %}disabled{% endif %}">
 
-                </ul>
-            </nav>
+                    {% if objetos.has_prev %}
+
+                    <a class="page-link"
+                       href="{{ url_for(
+                           'listar_objetos_cadastrados',
+                           page=objetos.prev_num,
+                           recentes='7' if recentes else None,
+                           categoria=categoria_selecionada,
+                           local=local_selecionado
+                       ) }}">
+                        Anterior
+                    </a>
+
+                    {% else %}
+
+                    <span class="page-link">Anterior</span>
+
+                    {% endif %}
+
+                </li>
+
+                <!-- NÚMEROS -->
+                {% for numero in range(1, objetos.pages + 1) %}
+
+                <li class="page-item {% if numero == objetos.page %}active{% endif %}">
+
+                    <a class="page-link"
+                       href="{{ url_for(
+                           'listar_objetos_cadastrados',
+                           page=numero,
+                           recentes='7' if recentes else None,
+                           categoria=categoria_selecionada,
+                           local=local_selecionado
+                       ) }}">
+
+                        {{ numero }}
+
+                    </a>
+
+                </li>
+
+                {% endfor %}
+
+                <!-- PRÓXIMA -->
+                <li class="page-item {% if not objetos.has_next %}disabled{% endif %}">
+
+                    {% if objetos.has_next %}
+
+                    <a class="page-link"
+                       href="{{ url_for(
+                           'listar_objetos_cadastrados',
+                           page=objetos.next_num,
+                           recentes='7' if recentes else None,
+                           categoria=categoria_selecionada,
+                           local=local_selecionado
+                       ) }}">
+                        Próxima
+                    </a>
+
+                    {% else %}
+
+                    <span class="page-link">Próxima</span>
+
+                    {% endif %}
+
+                </li>
+
+            </ul>
+
+        </nav>
+
         {% endif %}
 
-    {% else %}
+        {% else %}
 
         <p>Nenhum objeto corresponde aos filtros selecionados.</p>
 
-    {% endif %}
+        {% endif %}
+
+    </div>
+
+</div>
+
 {% endblock %}
- 
