@@ -17,6 +17,21 @@
             <p>Acesse sua conta para gerenciar os objetos.</p>
         </div>
 
+        <!-- LOGIN PRINCIPAL: SUAP -->
+        <a href="{{ url_for('login_suap') }}"
+           class="botao-suap-principal"
+           title="Entrar com SUAP">
+
+            Entrar com SUAP
+
+        </a>
+
+        
+        <div class="divisor-login">
+            <span>OU ENTRE COM E-MAIL E SENHA</span>
+        </div>
+
+        <!-- LOGIN SECUNDÁRIO -->
         <form method="POST">
 
             {{ form.hidden_tag() }}
@@ -56,23 +71,11 @@
             </div>
 
             {{ form.submit(
-                class="botao-login",
-                value="Entrar"
+                class="botao-login-secundario",
+                value="Entrar com e-mail"
             ) }}
 
         </form>
-
-      
-
-
-<a href="{{ url_for('login_suap') }}"
-   class="btn btn-success btn-user btn-block mt-3"
-   title="Entrar com SUAP">
-    Entrar com SUAP
-</a>
-
-
-
 
         <div class="login-rodape">
             <i class="fa-solid fa-shield-halved"></i>
@@ -84,5 +87,3 @@
 </div>
 
 {% endblock %}
-
-

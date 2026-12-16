@@ -781,3 +781,66 @@ body:has(.pagina-login) .conteudo-principal {
         padding-top: 60px; 
     }
 }
+
+
+/* BOTÃO PRINCIPAL DO SUAP */
+.botao-suap-principal {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 16px;
+    margin-top: 30px;
+    margin-bottom: 22px;
+    background-color: #347A4B;
+    color: #FFFFFF !important;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none !important;
+    font-size: 17px;
+    font-weight: 700;
+    transition: 0.3s;
+}
+
+.botao-suap-principal:hover {
+    background-color: #2C6840;
+    color: #FFFFFF !important;
+}
+
+/* DIVISOR ENTRE OS LOGINS */
+.divisor-login {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 25px 0;
+    color: #999999;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.divisor-login::before,
+.divisor-login::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: #E5E5E5;
+}
+
+/* BOTÃO SECUNDÁRIO DE E-MAIL */
+.botao-login-secundario {
+    width: 100%;
+    padding: 12px;
+    background-color: #E9ECEF;
+    color: #495057;
+    border: 1px solid #DEE2E6;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.botao-login-secundario:hover {
+    background-color: #DEE2E6;
+}
